@@ -1,0 +1,21 @@
+pipeline {
+  agent any
+  stages {
+    stage('Run Tests') {
+      steps {
+        sh 'npx cucumber-js --config=cucumber.js || true'
+      }
+    }
+    stage('Rerun Failed') {
+      steps {
+        script {
+          if (fileExists('@rerun.txt') && readFile('@rerun.txt').trim()) {
+            sh 'npx cucumber-js @rerun.txt --config=cucumber.js'
+          } else {
+            echo 'No failed scenarios to rerun.'
+          }
+        }
+      }
+    }
+  }
+}
